@@ -1,7 +1,6 @@
-version: '3.0'
 services:
   hadoop:
-    image: "csturm/hadoop-python:h3.3.6-p3.9.20-j11-v2"
+    image: "csturm/hadoop-python:h3.4.3-p3.11-j11-v0"
     container_name: "hadoop"
     networks:
       hadoop_cluster:
@@ -18,10 +17,16 @@ services:
       - "9871:9871"
       - "10020:10020"
       - "19888:19888" 
+    volumes:
+      - "../../hadoop-configs/hdfs-site.xml:/hadoop/etc/hadoop/hdfs-site.xml:ro"
+      - "../../hadoop-configs/yarn-site.xml:/hadoop/etc/hadoop/yarn-site.xml:ro"
+    extra_hosts:
+      - "hdfs-dn.test:192.168.11.2"
     # stdin_open: true
     # tty: true
   jupyter:
-    image: "quay.io/jupyter/pyspark-notebook:spark-3.5.3"
+    #image: "quay.io/jupyter/pyspark-notebook@sha256:06c3d1db5d51f8be929f07a419b9f0374bbe7e9e22dd494e3fc2308c617c8f67"
+    image: "quay.io/jupyter/pyspark-notebook:spark-4.3.0"
     container_name: "notebook"
     environment:
       - HADOOP_CONF_DIR=/home/jovyan/hadoop-configs/
@@ -35,7 +40,25 @@ services:
        - "./pyspark-notebook/before-notebook:/usr/local/bin/before-notebook.d/"
     networks:
       hadoop_cluster:
-        ipv4_address: "192.168.11.3"   
+        ipv4_address: "192.168.11.3" 
+    extra_hosts:
+       - "hdfs-dn.test:192.168.11.2"  
+  minio:
+    container_name: Minio
+    image: quay.io/minio/minio:latest
+    command: server /data --console-address ":9001"
+    ports:
+      - '9010:9000'
+      - '9001:9001'
+    volumes:
+      - ./minio/data:/data
+    environment:
+      - MINIO_ROOT_USER=admin
+      - MINIO_ROOT_PASSWORD_FILE=/run/secrets/minio_secret
+    secrets:
+      - minio_secret
+    restart: unless-stopped
+    
 networks:
   hadoop_cluster:
     driver: bridge
@@ -43,3 +66,7 @@ networks:
       driver: default
       config:
       - subnet:  192.168.11.0/24
+
+secrets:
+  minio_secret:
+    file: ../../minio_pw.txt

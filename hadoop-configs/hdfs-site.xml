@@ -6,17 +6,23 @@
         <value>1</value>
     </property>
     <property>
-        <name>dfs.nameservices</name>
-        <value>192.168.11.2</value>
-        <description>
-         Comma-separated list of nameservices.
-         </description>
+        <name>dfs.namenode.name.dir</name>
+        <value>/dfs/name</value>
     </property>
     <property>
-        <name>dfs.client.use.datanode.hostname</name>
+        <name>dfs.datanode.data.dir</name>
+        <value>/dfs/data</value>
+    </property>
+    <property>
+        <name>dfs.block.size</name>
+        <value>16m</value>
+    </property>
+    <property>
+        <name>dfs.datanode.hostname</name>
+        <value>hdfs-dn.test</value>
+    </property>
+    <property>
+        <name>dfs.namenode.datanode.registration.ip-hostname-check</name>
         <value>false</value>
-        <description>Whether clients should use datanode hostnames when
-                    connecting to datanodes.
-        </description>
     </property>
 </configuration>
