@@ -1,6 +1,6 @@
 services:
   hadoop:
-    image: "csturm/hadoop-python:h3.4.3-p3.11-j11-v0"
+    image: "csturm/hadoop-python:h3.4.3-p3.14-j17-v0"
     container_name: "hadoop"
     networks:
       hadoop_cluster:
